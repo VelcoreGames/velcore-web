@@ -1,6 +1,6 @@
 # velcore-web
 
-Sitio web de **Velcore** (velcore.com.mx): gestión de Mercado Libre y Amazon, desarrollo web y soluciones digitales. Guadalajara · Ciudad de México.
+Sitio web de **Velcore** (velcore.com.mx): gestión de Mercado Libre y Amazon, desarrollo web y soluciones digitales. Agencia 100 % en línea.
 
 Este repositorio es la **única fuente** del sitio. Lo editan Javier, Claude y ChatGPT. Hostinger lo publica automáticamente cada vez que se sube un cambio a la rama `main`.
 
