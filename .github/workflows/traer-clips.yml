@@ -1,0 +1,52 @@
+name: Traer clips
+
+# Baja los clips de IA (vidIQ, Higgsfield, Canva...) en los servidores de GitHub
+# y los guarda en la carpeta clips/ de esta rama, para usarlos en los videos.
+# Para pedir un clip: agrega una línea "nombre.mp4 https://url-del-clip" en pedidos/*.txt
+
+on:
+  push:
+    branches: [videos-redes]
+    paths: ["pedidos/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traer-clips
+  cancel-in-progress: false
+
+jobs:
+  traer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar clips pedidos
+        run: |
+          set -eu
+          mkdir -p clips
+          for f in pedidos/*.txt; do
+            while read -r name url _; do
+              [ -z "${name:-}" ] && continue
+              case "$name" in \#*) continue ;; esac
+              if ! printf '%s' "$name" | grep -Eq '^[A-Za-z0-9._-]+\.(mp4|mov|webm|png|jpg|jpeg|webp|mp3|wav)$'; then
+                echo "Nombre no válido: $name"; continue
+              fi
+              case "$url" in https://*) ;; *) echo "URL no válida para $name"; continue ;; esac
+              if [ -f "clips/$name" ]; then echo "Ya existe: $name"; continue; fi
+              echo "Bajando $name"
+              curl -fsSL --retry 3 --max-filesize 300000000 -o "clips/$name" "$url"
+              ls -l "clips/$name"
+            done < "$f"
+          done
+
+      - name: Guardar en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add clips
+          if git diff --cached --quiet; then echo "Nada nuevo"; exit 0; fi
+          git commit -m "Clips traídos por GitHub Actions"
+          git pull --rebase origin videos-redes
+          git push origin HEAD:videos-redes
