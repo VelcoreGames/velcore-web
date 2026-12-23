@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 from PIL import Image
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-import posts, sq
+import posts, servicios, sq
 OUT = HERE / 'out-sq'; OUT.mkdir(exist_ok=True)
 only = set(sys.argv[1:])
 async def main():
