@@ -136,5 +136,9 @@ if VOZ:
     raw=subprocess.run(['ffmpeg','-v','error','-i',VOZ,'-af','highpass=f=75,equalizer=f=3200:t=q:w=1.1:g=1.5,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=120:makeup=2','-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True).stdout
     v=np.frombuffer(raw,np.float32).astype(float)[:N]; vo[:len(v)]=v
     w=int(.05*SR); cs=np.cumsum(np.concatenate([np.zeros(w),vo**2])); e=np.sqrt(np.maximum(0,(cs[w:]-cs[:-w])/w)); g=np.clip(e/.06,0,1); h=int(.28*SR); K=np.hanning(h)/np.hanning(h).sum(); L=2**int(np.ceil(np.log2(N+h))); g=np.fft.irfft(np.fft.rfft(g,L)*np.fft.rfft(K,L),L)[h//2:h//2+N]; duck=1-.55*np.clip(g,0,1)
-mus/=np.abs(mus).max(); fx/=np.abs(fx).max(); mix=vo[:,None]*.95+mus*duck[:,None]*.34+fx*.36
+mus/=np.abs(mus).max(); fx/=np.abs(fx).max()
+# gancho limpio: efectos y música más bajos mientras se dice la primera frase
+hk=np.interp(np.arange(N)/SR,[0,.06,1.35,1.8],[.8,.32,.32,1])[:,None]
+if VOZ: fx*=hk; mus*=np.maximum(hk,.6)
+mix=vo[:,None]*.95+mus*duck[:,None]*.34+fx*.36
 fade=np.ones(N); f=int(.9*SR); fade[-f:]=np.linspace(1,0,f); mix*=fade[:,None]; mix/=max(1,np.abs(mix).max()/.97); sf.write(f'out/{ID}.wav',mix,SR,subtype='PCM_24'); print(ID,round(DUR,2),'s')
