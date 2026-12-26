@@ -1,0 +1,10 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {Reloj, LEN as L1} from './reloj';
+import {Aliados, LEN as L2} from './aliados';
+import {Resorte, LEN as L3} from './resorte';
+import {Sabanas, LEN as L4} from './sabanas';
+import {Cartera, LEN as L5} from './cartera';
+const F = (s: number) => Math.round(s * 30);
+const V: [string, React.FC, number][] = [['reloj', Reloj, L1], ['aliados', Aliados, L2], ['resorte', Resorte, L3], ['sabanas', Sabanas, L4], ['cartera', Cartera, L5]];
+export const Root: React.FC = () => <>{V.map(([id, c, l]) => <Composition key={id} id={id} component={c} durationInFrames={F(l)} fps={30} width={1080} height={1920} />)}</>;
