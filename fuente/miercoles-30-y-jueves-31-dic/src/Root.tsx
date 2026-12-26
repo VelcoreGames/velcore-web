@@ -1,0 +1,15 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {Llantas, LEN as L1} from './llantas';
+import {Preguntas, LEN as L2} from './preguntas';
+import {Disco, LEN as L3} from './disco';
+import {Carrito, LEN as L4} from './carrito';
+import {Bloques, LEN as L5} from './bloques';
+import {Mensaje, LEN as L6} from './mensaje';
+import {Maleta, LEN as L7} from './maleta';
+import {Papelito, LEN as L8} from './papelito';
+import {Rendirse, LEN as L9} from './rendirse';
+import {Cuenta, LEN as L10} from './cuenta';
+const F = (s: number) => Math.round(s * 30);
+const V: [string, React.FC, number][] = [['llantas', Llantas, L1], ['preguntas', Preguntas, L2], ['disco', Disco, L3], ['carrito', Carrito, L4], ['bloques', Bloques, L5], ['mensaje', Mensaje, L6], ['maleta', Maleta, L7], ['papelito', Papelito, L8], ['rendirse', Rendirse, L9], ['cuenta', Cuenta, L10]];
+export const Root: React.FC = () => <>{V.map(([id, c, l]) => <Composition key={id} id={id} component={c} durationInFrames={F(l)} fps={30} width={1080} height={1920} />)}</>;
